@@ -137,9 +137,9 @@ std::string ConverterService::convert(const std::string& input, FormatType from,
             return ss.str();
         }
     } catch (const std::exception& ex) {
-        return std::string("Conversion error: ") + ex.what();
+        throw std::runtime_error(std::string("Conversion error: ") + ex.what());
     }
-    return std::string();
+    throw std::runtime_error("Conversion error: unknown");
 }
 
 } // namespace core

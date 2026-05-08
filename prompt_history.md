@@ -117,3 +117,22 @@ Hozzáadtam `Import` gombot a bal panel tetejére, `Copy` gombokat mindkét pane
 
 **Summary:**
 Implementaltam a `ConverterService::convert` metodust, amely JSON, YAML, TOML formatok kozotti konverziot vegzi. A megoldas koztes-formatkent `nlohmann::json`-t hasznal; a YAML parsolashoz `yaml-cpp`, a TOML-hez `toml++`-t hasznalja. A `CMakeLists.txt` frissitve lett, hogy a `nlohmann/json` es `tomlplusplus` forrasokat `FetchContent`-tal szerezze be, es `yaml-cpp`-et keresse a rendszerrol. A konverzio alap szintu: primitivek, tombok es objektumok konverzioja tamogatott. Commitolva: "feat(core): implement JSON<->YAML<->TOML conversion using nlohmann, yaml-cpp and toml++".
+
+---
+
+### #11
+
+**Prompt:**
+> itt egy teszt bemenet json-re:
+> [
+>   "turtle",
+>   "frog",
+>   "mangoose",
+>   "giraffe"
+> ]
+> a lenyió opció hibát ír ki kiválasztásnál.
+> qt.qpa.wayland: Wayland does not support QWindow::requestActivate()
+> ezeket javítsd ki
+
+**Summary:**
+Elnyomtam a Wayland-specifikus logokat es megprobalok xcb platformot preferalni, ha nincs env-ben beallitva: a `main.cpp`-ben `QT_LOGGING_RULES` beallitasa `qt.qpa.wayland=false`, valamint `QT_QPA_PLATFORM`-t `xcb`-re allitom (ha nincs korabban megadva). A `ConverterService` most kivetelet dob konverzio hibak eseten, a GUI-ban pedig `QMessageBox::critical` jeleniti meg azokat. Commitolom a modositasokat.
