@@ -115,28 +115,32 @@ void MainWindow::onInputTextChanged() {
 }
 
 void MainWindow::onConvertClicked() {
-    core::ConverterService service;
-    const QString in = inputField->toPlainText();
-    std::string input = in.toStdString();
+    try {
+        core::ConverterService service;
+        const QString in = inputField->toPlainText();
+        std::string input = in.toStdString();
 
-    int fromIdx = fromCombo->currentIndex();
-    int toIdx = toCombo->currentIndex();
+        int fromIdx = fromCombo->currentIndex();
+        int toIdx = toCombo->currentIndex();
 
-    core::FormatType from = core::FormatType::Json;
-    core::FormatType to = core::FormatType::Json;
-    switch (fromIdx) {
-        case 0: from = core::FormatType::Json; break;
-        case 1: from = core::FormatType::Yaml; break;
-        case 2: from = core::FormatType::Toml; break;
+        core::FormatType from = core::FormatType::Json;
+        core::FormatType to = core::FormatType::Json;
+        switch (fromIdx) {
+            case 0: from = core::FormatType::Json; break;
+            case 1: from = core::FormatType::Yaml; break;
+            case 2: from = core::FormatType::Toml; break;
+        }
+        switch (toIdx) {
+            case 0: to = core::FormatType::Json; break;
+            case 1: to = core::FormatType::Yaml; break;
+            case 2: to = core::FormatType::Toml; break;
+        }
+
+        std::string result = service.convert(input, from, to);
+        outputField->setPlainText(QString::fromStdString(result));
+    } catch (const std::exception& ex) {
+        QMessageBox::critical(this, "Conversion failed", QString::fromUtf8(ex.what()));
     }
-    switch (toIdx) {
-        case 0: to = core::FormatType::Json; break;
-        case 1: to = core::FormatType::Yaml; break;
-        case 2: to = core::FormatType::Toml; break;
-    }
-
-    std::string result = service.convert(input, from, to);
-    outputField->setPlainText(QString::fromStdString(result));
 }
 
 void MainWindow::onImportClicked() {
