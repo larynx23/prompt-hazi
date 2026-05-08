@@ -5,6 +5,11 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QWidget>
+#include <QFileDialog>
+#include <QFile>
+#include <QApplication>
+#include <QClipboard>
+#include <QMessageBox>
 
 namespace gui {
 
@@ -28,25 +33,46 @@ MainWindow::MainWindow(QWidget* parent)
     // Left panel: Input
     QVBoxLayout* leftPanelLayout = new QVBoxLayout();
     QLabel* inputLabel = new QLabel("<b>Input (JSON/YAML/TOML)</b>");
-    // From-format selector above input
+    // Top row: label + import + copy
+    QHBoxLayout* leftTopRow = new QHBoxLayout();
+    leftTopRow->addWidget(inputLabel);
+    leftTopRow->addStretch(1);
+    importButton = new QPushButton("Import", this);
+    copyLeftButton = new QPushButton("Copy", this);
+    leftTopRow->addWidget(importButton);
+    leftTopRow->addWidget(copyLeftButton);
+
+    // From-format selector below the top row
     fromCombo = new QComboBox(this);
     fromCombo->addItems({"JSON", "YAML", "TOML"});
+
     inputField = new QPlainTextEdit(this);
     inputField->setPlaceholderText("Paste your input here...");
-    leftPanelLayout->addWidget(inputLabel);
+
+    leftPanelLayout->addLayout(leftTopRow);
     leftPanelLayout->addWidget(fromCombo);
     leftPanelLayout->addWidget(inputField);
 
     // Right panel: Output
     QVBoxLayout* rightPanelLayout = new QVBoxLayout();
     QLabel* outputLabel = new QLabel("<b>Output</b>");
-    // To-format selector above output
+    // Top row: label + copy + download
+    QHBoxLayout* rightTopRow = new QHBoxLayout();
+    rightTopRow->addWidget(outputLabel);
+    rightTopRow->addStretch(1);
+    copyRightButton = new QPushButton("Copy", this);
+    downloadButton = new QPushButton("Download", this);
+    rightTopRow->addWidget(copyRightButton);
+    rightTopRow->addWidget(downloadButton);
+
+    // To-format selector below the top row
     toCombo = new QComboBox(this);
     toCombo->addItems({"JSON", "YAML", "TOML"});
+
     outputField = new QPlainTextEdit(this);
     outputField->setPlaceholderText("Converted output will appear here...");
     outputField->setReadOnly(true);
-    rightPanelLayout->addWidget(outputLabel);
+    rightPanelLayout->addLayout(rightTopRow);
     rightPanelLayout->addWidget(toCombo);
     rightPanelLayout->addWidget(outputField);
 
@@ -66,10 +92,18 @@ MainWindow::MainWindow(QWidget* parent)
     setCentralWidget(centralWidget);
 
     // Connect input change signal to conversion slot
-    connect(inputField, &QPlainTextEdit::textChanged,
+        connect(inputField, &QPlainTextEdit::textChanged,
             this, &MainWindow::onInputTextChanged);
         connect(convertButton, &QPushButton::clicked,
             this, &MainWindow::onConvertClicked);
+        connect(importButton, &QPushButton::clicked,
+            this, &MainWindow::onImportClicked);
+        connect(copyLeftButton, &QPushButton::clicked,
+            this, &MainWindow::onCopyLeftClicked);
+        connect(copyRightButton, &QPushButton::clicked,
+            this, &MainWindow::onCopyRightClicked);
+        connect(downloadButton, &QPushButton::clicked,
+            this, &MainWindow::onDownloadClicked);
 }
 
 MainWindow::~MainWindow() {}
@@ -103,6 +137,40 @@ void MainWindow::onConvertClicked() {
 
     std::string result = service.convert(input, from, to);
     outputField->setPlainText(QString::fromStdString(result));
+}
+
+void MainWindow::onImportClicked() {
+    QString fileName = QFileDialog::getOpenFileName(this, "Import file", QString(), "All Files (*.*)");
+    if (fileName.isEmpty()) return;
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(this, "Import failed", "Could not open file for reading.");
+        return;
+    }
+    QByteArray data = file.readAll();
+    inputField->setPlainText(QString::fromUtf8(data));
+}
+
+void MainWindow::onCopyLeftClicked() {
+    QClipboard* cb = QApplication::clipboard();
+    cb->setText(inputField->toPlainText());
+}
+
+void MainWindow::onCopyRightClicked() {
+    QClipboard* cb = QApplication::clipboard();
+    cb->setText(outputField->toPlainText());
+}
+
+void MainWindow::onDownloadClicked() {
+    QString fileName = QFileDialog::getSaveFileName(this, "Save output", QString(), "All Files (*.*)");
+    if (fileName.isEmpty()) return;
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly)) {
+        QMessageBox::warning(this, "Save failed", "Could not open file for writing.");
+        return;
+    }
+    QByteArray data = outputField->toPlainText().toUtf8();
+    file.write(data);
 }
 
 } // namespace gui
