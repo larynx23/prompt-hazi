@@ -148,10 +148,31 @@ std::string ConverterService::convert(const std::string& input, FormatType from,
             emitter << out;
             return std::string(emitter.c_str());
         } else if (to == FormatType::Toml) {
-            toml::table t = jsonToTomlTable(intermediate);
-            std::ostringstream ss;
-            ss << t;
-            return ss.str();
+            // TOML spec: root must be a table, not an array
+            // If intermediate is an array, wrap it in a table
+            if (intermediate.is_array()) {
+                toml::table t;
+                t.insert_or_assign("data", jsonToTomlArray(intermediate));
+                std::ostringstream ss;
+                ss << t;
+                return ss.str();
+            } else if (intermediate.is_object()) {
+                toml::table t = jsonToTomlTable(intermediate);
+                std::ostringstream ss;
+                ss << t;
+                return ss.str();
+            } else {
+                // Scalar value: wrap in a table with a single key
+                toml::table t;
+                if (intermediate.is_null()) t.insert_or_assign("value", std::string("null"));
+                else if (intermediate.is_boolean()) t.insert_or_assign("value", intermediate.get<bool>());
+                else if (intermediate.is_number_integer()) t.insert_or_assign("value", intermediate.get<int64_t>());
+                else if (intermediate.is_number_float()) t.insert_or_assign("value", intermediate.get<double>());
+                else if (intermediate.is_string()) t.insert_or_assign("value", intermediate.get<std::string>());
+                std::ostringstream ss;
+                ss << t;
+                return ss.str();
+            }
         }
     } catch (const std::exception& ex) {
         throw std::runtime_error(std::string("Conversion error: ") + ex.what());

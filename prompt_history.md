@@ -179,3 +179,20 @@ Hozzáadtam a hiányzó #12 és #13 naplobejegyzéseket a prompt_history.md-hez.
 
 **Summary:**
 Implementáltam a copy/import/download gombok teljes funkcionalitását. Az `onImportClicked()` fájlválasztót jelenít meg, amely szűri a JSON/YAML/TOML kiterjesztéseket (.json, .yaml, .yml, .toml). Az `onCopyLeftClicked()` és `onCopyRightClicked()` a vágólapra másol felhasználó-visszajelzéssel. Az `onDownloadClicked()` intelligens fájlkiterjesztést javasol a kiválasztott kimeneti formátum alapján. A projekt sikeresen lefordul.
+
+---
+
+### #16
+
+**Prompt:**
+> amikor json -> toml átalakítást akarok, hibát dob: Conversion error: [json.exception.invalid_iterator.207] cannot use key() for non-object iterators
+> példa amit használtam :
+> [
+>   "turtle",
+>   "frog",
+>   "mangoose",
+>   "giraffe"
+> ]
+
+**Summary:**
+Javítottam a JSON-TOML konverziót: a hiba azért történt, mert a JSON tömb (array) bekerült a `jsonToTomlTable` függvénybe, amely csak objektumokat támogat. A megoldás: TOML gyökérként mindig táblát kell létrehozni. Ha a JSON tömb, bebuslocolózdom a "data" kulcs alá. Ha objektum, direkten konvertálom. Ha skalár, a "value" kulcs alá helyezem. A projekt sikeresen lefordul, a konverzió működik.
