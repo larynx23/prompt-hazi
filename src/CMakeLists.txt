@@ -27,6 +27,32 @@ target_link_libraries(format_converter_lib
         Qt5::Core Qt5::Gui Qt5::Widgets
 )
 
+# FetchContent for header-only dependencies
+include(FetchContent)
+
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.11.2
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
+FetchContent_Declare(
+    tomlplusplus
+    GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
+    GIT_TAG v3.5.0
+)
+FetchContent_MakeAvailable(tomlplusplus)
+
+find_package(yaml-cpp REQUIRED)
+
+target_link_libraries(format_converter_lib
+        PUBLIC
+                nlohmann_json::nlohmann_json
+                tomlplusplus::tomlplusplus
+                YAML::yaml-cpp
+)
+
 add_executable(format_converter main.cpp)
 
 set_target_properties(format_converter PROPERTIES
