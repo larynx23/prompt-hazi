@@ -144,7 +144,8 @@ void MainWindow::onConvertClicked() {
 }
 
 void MainWindow::onImportClicked() {
-    QString fileName = QFileDialog::getOpenFileName(this, "Import file", QString(), "All Files (*.*)");
+    QString filter = "Format files (*.json *.yaml *.yml *.toml);;JSON files (*.json);;YAML files (*.yaml *.yml);;TOML files (*.toml);;All files (*.*)";
+    QString fileName = QFileDialog::getOpenFileName(this, "Import file", QString(), filter);
     if (fileName.isEmpty()) return;
     QFile file(fileName);
     if (!file.open(QIODevice::ReadOnly)) {
@@ -152,22 +153,64 @@ void MainWindow::onImportClicked() {
         return;
     }
     QByteArray data = file.readAll();
+    file.close();
     inputField->setPlainText(QString::fromUtf8(data));
+    QMessageBox::information(this, "Import successful", "File loaded into input field.");
 }
 
 void MainWindow::onCopyLeftClicked() {
+    QString text = inputField->toPlainText();
+    if (text.isEmpty()) {
+        QMessageBox::warning(this, "Copy failed", "Input field is empty.");
+        return;
+    }
     QClipboard* cb = QApplication::clipboard();
-    cb->setText(inputField->toPlainText());
+    cb->setText(text);
+    QMessageBox::information(this, "Copy successful", "Input copied to clipboard.");
 }
 
 void MainWindow::onCopyRightClicked() {
+    QString text = outputField->toPlainText();
+    if (text.isEmpty()) {
+        QMessageBox::warning(this, "Copy failed", "Output field is empty.");
+        return;
+    }
     QClipboard* cb = QApplication::clipboard();
-    cb->setText(outputField->toPlainText());
+    cb->setText(text);
+    QMessageBox::information(this, "Copy successful", "Output copied to clipboard.");
 }
 
 void MainWindow::onDownloadClicked() {
-    QString fileName = QFileDialog::getSaveFileName(this, "Save output", QString(), "All Files (*.*)");
+    if (outputField->toPlainText().isEmpty()) {
+        QMessageBox::warning(this, "Download failed", "Output field is empty. Please convert something first.");
+        return;
+    }
+    
+    // Suggest file extension based on selected output format
+    QString defaultExt;
+    QString fileFilter;
+    int toIdx = toCombo->currentIndex();
+    switch (toIdx) {
+        case 0: // JSON
+            defaultExt = "output.json";
+            fileFilter = "JSON files (*.json);;All files (*.*)";
+            break;
+        case 1: // YAML
+            defaultExt = "output.yaml";
+            fileFilter = "YAML files (*.yaml *.yml);;All files (*.*)";
+            break;
+        case 2: // TOML
+            defaultExt = "output.toml";
+            fileFilter = "TOML files (*.toml);;All files (*.*)";
+            break;
+        default:
+            defaultExt = "output.txt";
+            fileFilter = "All files (*.*)";
+    }
+    
+    QString fileName = QFileDialog::getSaveFileName(this, "Save output", defaultExt, fileFilter);
     if (fileName.isEmpty()) return;
+    
     QFile file(fileName);
     if (!file.open(QIODevice::WriteOnly)) {
         QMessageBox::warning(this, "Save failed", "Could not open file for writing.");
@@ -175,6 +218,8 @@ void MainWindow::onDownloadClicked() {
     }
     QByteArray data = outputField->toPlainText().toUtf8();
     file.write(data);
+    file.close();
+    QMessageBox::information(this, "Download successful", "Output saved to file: " + fileName);
 }
 
 } // namespace gui

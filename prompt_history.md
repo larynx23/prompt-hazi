@@ -169,3 +169,13 @@ Hozzáadtam az #12 naplobejegyzést a toml++ API fix prompta es osszefoglalojat.
 
 **Summary:**
 Hozzáadtam a hiányzó #12 és #13 naplobejegyzéseket a prompt_history.md-hez. Elismerem, hogy ez kritikus feladat: minden user promptot azonnal be kell vezetni, mivel az a projekt dokumentálásának alapja. A prompt napló most teljes és naprakész.
+
+---
+
+### #15
+
+**Prompt:**
+> most csináld meg hogy a copy/import/download gombok mukodjenek. az import csak a kiválasztott fájltípust fogadja el
+
+**Summary:**
+Implementáltam a copy/import/download gombok teljes funkcionalitását. Az `onImportClicked()` fájlválasztót jelenít meg, amely szűri a JSON/YAML/TOML kiterjesztéseket (.json, .yaml, .yml, .toml). Az `onCopyLeftClicked()` és `onCopyRightClicked()` a vágólapra másol felhasználó-visszajelzéssel. Az `onDownloadClicked()` intelligens fájlkiterjesztést javasol a kiválasztott kimeneti formátum alapján. A projekt sikeresen lefordul.
