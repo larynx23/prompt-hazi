@@ -87,3 +87,33 @@ Implementaltam egy terminál-alapú grafikus felhasználói felületet ANSI esca
 
 **Summary:**
 Kijavítottam a Qt5 build hibát azzal, hogy a Q_OBJECT-es MainWindow headert is hozzárendeltem a CMake célhoz, így az AUTOMOC legenerálta a szükséges meta-object kódot. A projekt újra sikeresen buildelhető, és a smoke teszt is átmegy. Frissítettem a docs/repo_structure.md leírást is, hogy Qt GUI-ként dokumentálja a felületet.
+
+---
+
+### #8
+
+**Prompt:**
+> remek. mielőtt folytatod commitolj. most rakj gombokat az inputok felé hogy ki lehessen választani miből mibe szeretnénk váltani
+
+**Summary:**
+Hozzáadtam `From` és `To` formátumválasztókat (`QComboBox`) a bal és jobb panel fölé, valamint egy középre helyezett `Convert` gombot (`QPushButton`). A `Convert` gombra kattintva a `ConverterService::convert` hívódik (jelenleg placeholder, visszaadja a bemenetet). Elkészítettem a commitot: "feat(gui): add From/To selectors and Convert button; wire to ConverterService".
+
+---
+
+### #9
+
+**Prompt:**
+> mé a guit fejlesszük egy kicsit. a textinputok sarkába rakj egy copy gombot. a jobb oldali sarkába egy doenload gombot is. a bal oldalihoz pedig egy import gombot aki egy fájlt tud majd beolvasni ha kész van akkor mehet a commit
+
+**Summary:**
+Hozzáadtam `Import` gombot a bal panel tetejére, `Copy` gombokat mindkét panel tetejére, és egy `Download` gombot a jobb panel tetejére. A gombokhoz slotokat valósítottam meg: `onImportClicked()` megnyit fájlválasztót és beolvassa az állományt a bal inputba; `onCopyLeftClicked()` és `onCopyRightClicked()` a vágólapra másol; `onDownloadClicked()` a jobb panel tartalmát menti fájlba. Commitolva: "feat(gui): add import/copy/download buttons and slots".
+
+---
+
+### #10
+
+**Prompt:**
+> most jöhet a tényleges konverzió iplementálása. egyenlőre csak a konverzió, semmi más.
+
+**Summary:**
+Implementaltam a `ConverterService::convert` metodust, amely JSON, YAML, TOML formatok kozotti konverziot vegzi. A megoldas koztes-formatkent `nlohmann::json`-t hasznal; a YAML parsolashoz `yaml-cpp`, a TOML-hez `toml++`-t hasznalja. A `CMakeLists.txt` frissitve lett, hogy a `nlohmann/json` es `tomlplusplus` forrasokat `FetchContent`-tal szerezze be, es `yaml-cpp`-et keresse a rendszerrol. A konverzio alap szintu: primitivek, tombok es objektumok konverzioja tamogatott. Commitolva: "feat(core): implement JSON<->YAML<->TOML conversion using nlohmann, yaml-cpp and toml++".
